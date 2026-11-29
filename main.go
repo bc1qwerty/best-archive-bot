@@ -28,23 +28,23 @@ const (
 	runTimeout = 5 * time.Minute
 	// maxSendPerRun limits total dispatched items per cron invocation.
 	//
-	// ⚠ 이 상한을 넘긴 분량은 프레임워크가 **발송 없이 seen 으로 찍어 버린다** —
+	// ⚠ 이 상한을 넘긴 분량은 프레임워크가 **발송 없이 seen 으로 찍어 버린다**.
 	//   재시도 경로가 없어 영구 유실이다(runner.go "backlog cap"). 그래서 값이
 	//   「한 폴이 실제로 가져올 수 있는 최대」보다 낮으면 평상시에도 조용히 글이
 	//   사라진다. 10 이던 2026-09-12~14 실측: 16회 실행 중 5회가 상한에 걸려
 	//   17건이 그렇게 없어졌다(한 회차 최대 유실 7건).
 	//
-	//   한 폴의 구조적 최대는 (활성 커뮤니티 수) × maxPerCommunity 다 —
+	//   한 폴의 구조적 최대는 (활성 커뮤니티 수) × maxPerCommunity 다.
 	//   InterleavingSource 가 커뮤니티당 maxPerCommunity 로 자르므로 그보다 많이
 	//   나올 수 없다(지금 12 × 3 = 36). GitHub 스케줄러가 트리거를 흘려 폴 간격이
 	//   2~6시간으로 벌어지는 것이 이 봇의 상시 조건이라(위 bot.yml 주석) 공백이
 	//   길어지면 실제로 그 근처까지 찬다. 커뮤니티 한 곳 분량을 더 얹어 40 으로
-	//   둔다 — 평상시엔 발화하지 않으면서, MaxPerSource 가 풀리는 사고
+	//   둔다. 평상시엔 발화하지 않으면서, MaxPerSource 가 풀리는 사고
 	//   (커뮤니티당 최대 20건 → 240건)에는 여전히 브레이크로 남는다.
 	//
 	//   ⚠한 실행에 실제로 나가는 것은 20건 안팎이다. 21번째 근처부터 텔레그램이
 	//   429(Too Many Requests: retry after N)를 내고 허브도 같은 시점에 429
-	//   (Too many verify requests)를 낸다 — 2026-11-17 실측: 후보 32건인 실행
+	//   (Too many verify requests)를 낸다. 2026-11-17 실측: 후보 32건인 실행
 	//   두 번 모두 20건 발송, 12건 보류. 10건일 때(2026-09-13, 9.6초)는 429 가
 	//   없었다. 보류분은 seen 처리가 미뤄져 다음 폴에서 다시 나가므로 바로
 	//   유실되지는 않지만, 같은 글이 5번 연속 보류되면 프레임워크가 포기한다.
@@ -166,10 +166,10 @@ func main() {
 	_ = st.Subscribe(config.ChatID)
 
 	// 커뮤니티당 3건은 «아직 안 보낸 글» 중에서 고른다(interleave.go IsSeen 주석).
-	// 키는 러너가 쓰는 것과 같아야 한다 — 하위 소스 스탬프가 없으므로 소스 이름이다.
+	// 키는 러너가 쓰는 것과 같아야 한다. 하위 소스 스탬프가 없으므로 소스 이름이다.
 	interleaved.IsSeen = func(id string) (bool, error) { return st.IsSeen(interleaved.Name(), id) }
 	// 최근에 나간 제목은 건너뛴다(persist.Titles 주석). 걸린 글은
-	// seen 으로 찍는다 — 안 찍으면 기간이 지난 뒤 며칠 묵은 글로 뒤늦게 나간다.
+	// seen 으로 찍는다. 안 찍으면 기간이 지난 뒤 며칠 묵은 글로 뒤늦게 나간다.
 	titles, err := persist.OpenTitles(st.DB())
 	if err != nil {
 		log.Fatalf("title store open: %v", err)
@@ -237,7 +237,7 @@ func main() {
 			// 실행에 저절로 낫지만 «요청 200 + 목록 0행» 은 사람이 셀렉터를 고쳐야
 			// 낫는다. 그 둘을 한 등급에 묶어 뒀더니 이토랜드가 사이트를 다시 지은 뒤
 			// 0행 경보가 **16일간 하루 ~100건씩 쌓이는데 대시보드에도 안 뜨고 텔레그램도
-			// 안 갔다** — 그 커뮤니티 수집이 통째로 멈춘 것을 아무도 몰랐다.
+			// 안 갔다**. 그 커뮤니티 수집이 통째로 멈춘 것을 아무도 몰랐다.
 			// errors.Join 은 다중 Unwrap 이라 errors.As 가 합쳐진 사유까지 훑는다.
 			var layout *scraper.LayoutError
 			if errors.As(err, &layout) {

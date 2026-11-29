@@ -44,7 +44,7 @@ func (s *BobaedreamScraper) FetchBestPosts(client *http.Client) ([]Post, error) 
 	}
 
 	if bobaedreamServedEmpty(doc) {
-		return nil, fmt.Errorf("%s: 목록 본문이 빈 페이지(표 틀만 옴 — IP 차단 추정)", s.communityName)
+		return nil, fmt.Errorf("%s: 목록 본문이 빈 페이지(표 틀만 옴, IP 차단 추정)", s.communityName)
 	}
 
 	var posts []Post

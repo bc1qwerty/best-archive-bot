@@ -32,7 +32,7 @@ func TestEtolandParseList(t *testing.T) {
 	posts := s.parseList(loadEtolandFixture(t))
 
 	if len(posts) == 0 {
-		t.Fatal("0행 — 셀렉터가 새 레이아웃과 안 맞는다")
+		t.Fatal("0행, 셀렉터가 새 레이아웃과 안 맞는다")
 	}
 	// fixture 는 실물에서 6행을 떼 온 것이다: 핫딜 1 + 스켈레톤(링크 없음) 1 +
 	// 커뮤니티 글 4. 앞의 둘은 걸러져야 한다.
@@ -56,7 +56,7 @@ func TestEtolandParseList(t *testing.T) {
 	}
 
 	// 지표를 읽어야 이토랜드 기준(communityThresholds)이 걸린다. fixture 4행의
-	// 실물 값이다 — 조회수를 못 읽으면 FetchBestPosts 가 LayoutError 로 올린다.
+	// 실물 값이다. 조회수를 못 읽으면 FetchBestPosts 가 LayoutError 로 올린다.
 	var got [][3]int
 	for _, p := range posts {
 		got = append(got, [3]int{p.Votes, p.Views, p.Comments})
@@ -66,7 +66,7 @@ func TestEtolandParseList(t *testing.T) {
 		t.Errorf("지표(추천,조회,댓글) = %v, want %v", got, want)
 	}
 	if !anyViews(posts) {
-		t.Error("anyViews=false — 레이아웃 경보가 오발한다")
+		t.Error("anyViews=false, 레이아웃 경보가 오발한다")
 	}
 }
 
@@ -119,10 +119,10 @@ func TestEtolandBoardOf(t *testing.T) {
 func TestEtolandUsesRebuiltSite(t *testing.T) {
 	s := NewEtolandScraper()
 	if strings.Contains(s.baseURL, "www.") {
-		t.Errorf("baseURL=%q — www 는 경로를 버리고 홈으로 308 한다", s.baseURL)
+		t.Errorf("baseURL=%q, www 는 경로를 버리고 홈으로 308 한다", s.baseURL)
 	}
 	if !strings.EqualFold(s.encoding, "utf-8") {
-		t.Errorf("encoding=%q — 새 사이트는 UTF-8 이다", s.encoding)
+		t.Errorf("encoding=%q, 새 사이트는 UTF-8 이다", s.encoding)
 	}
 	src, err := os.ReadFile("etoland.go")
 	if err != nil {

@@ -62,7 +62,7 @@ func (s *EtolandScraper) FetchBestPosts(client *http.Client) ([]Post, error) {
 	}
 	posts := s.parseList(doc)
 	if len(posts) > 0 && !anyViews(posts) {
-		return nil, &LayoutError{Community: s.communityName, Reason: "조회수를 한 행도 못 읽었다 — 레이아웃 변경 의심"}
+		return nil, &LayoutError{Community: s.communityName, Reason: "조회수를 한 행도 못 읽었다. 레이아웃 변경 의심"}
 	}
 	return s.finish(posts)
 }
@@ -77,7 +77,7 @@ func anyViews(posts []Post) bool {
 }
 
 // parseList 는 문서에서 인기글 행을 뽑는다. fetch 와 분리해 둔 것은 저장된
-// 실물 응답(`testdata/etoland-hit.html`)으로 시험하기 위한 것이다 — 레이아웃이
+// 실물 응답(`testdata/etoland-hit.html`)으로 시험하기 위한 것이다. 레이아웃이
 // 또 바뀌면 시험이 먼저 깨져야 한다.
 func (s *EtolandScraper) parseList(doc *goquery.Document) []Post {
 	var posts []Post

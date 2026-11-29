@@ -15,7 +15,7 @@ import (
 // 0 이 되면 그 기준은 그냥 꺼진다. 실물 목록에서 한 행씩 떼어 고정한다.
 func TestListMetrics(t *testing.T) {
 	config.RequestDelayMin, config.RequestDelayMax = 0, 0
-	// 파싱만 본다 — 기준은 전부 1 로 낮춰 행이 걸러지지 않게.
+	// 파싱만 본다. 기준은 전부 1 로 낮춰 행이 걸러지지 않게.
 	saved := communityThresholds
 	communityThresholds = map[string]thresholds{}
 	for _, s := range AllScrapers() {

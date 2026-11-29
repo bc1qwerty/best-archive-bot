@@ -49,7 +49,7 @@ func TestIsAllDigits(t *testing.T) {
 func TestFinish_ZeroRawRowsIsError(t *testing.T) {
 	b := &baseScraper{community: "test", communityName: "테스트"}
 
-	// 목록 셀렉터가 0행 — 레이아웃 변경/안티봇 페이지는 오류로 떠야 한다.
+	// 목록 셀렉터가 0행, 레이아웃 변경/안티봇 페이지는 오류로 떠야 한다.
 	if _, err := b.finish(nil); err == nil {
 		t.Error("finish(nil) = nil error, want layout-change error")
 	}

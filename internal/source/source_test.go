@@ -258,7 +258,7 @@ func (s *budgetScraper) FetchBestPosts(client *http.Client) ([]scraper.Post, err
 }
 
 // 예산(ctx) 소진 후의 Fetch 는 스크레이핑을 시작하지 않고 ctx 오류를 그대로
-// 올려야 한다 — framework 의 예산 초과 경보 경로가 이 오류에 의존한다.
+// 올려야 한다. framework 의 예산 초과 경보 경로가 이 오류에 의존한다.
 func TestAdapter_ExpiredBudgetStopsFetch(t *testing.T) {
 	sc := &budgetScraper{}
 	a := NewAdapter(sc)
@@ -312,7 +312,7 @@ func TestAdapter_ClientKeepsCookiesAcrossRedirect(t *testing.T) {
 
 // 감사 best-archive(B4): 루리웹 글 주소는 글 번호가 경로에 있고 쿼리는
 // 「어느 목록에서 눌렀나」만 담는다. 그래서 같은 글이 목록 위치에 따라 다른
-// 쿼리를 달고 나와 dedup 키가 갈라졌다 — 실측 414건 중 29건(7%)이 «?m=» 값만
+// 쿼리를 달고 나와 dedup 키가 갈라졌다. 실측 414건 중 29건(7%)이 «?m=» 값만
 // 달라 두 번 발송됐다. 2026-09-15 베스트 목록 실측에서 read 링크의 쿼리 키는
 // m·t·cate·view 넷뿐이었고, 모두 글 신원과 무관하다.
 func TestNormalizeURL_RuliwebDropsListContextQuery(t *testing.T) {
@@ -341,7 +341,7 @@ func TestNormalizeURL_RuliwebDropsListContextQuery(t *testing.T) {
 }
 
 // ⚠좁히기: MLB파크는 m=view 가 고정이고 글 번호도 쿼리에 있어서 쿼리를 비우면
-// 글을 구별할 수 없게 된다 — 서로 다른 글이 한 키로 접혀 «두 번째 글이 유실»된다.
+// 글을 구별할 수 없게 된다. 서로 다른 글이 한 키로 접혀 «두 번째 글이 유실»된다.
 func TestNormalizeURL_MlbparkKeepsIdentifyingQuery(t *testing.T) {
 	a := "https://mlbpark.donga.com/mp/b.php?m=view&b=bullpen&id=202509150001"
 	b := "https://mlbpark.donga.com/mp/b.php?m=view&b=bullpen&id=202509150002"
@@ -373,7 +373,7 @@ func TestNormalizeURL_OtherHostReadPathUntouched(t *testing.T) {
 // 한다. main.go 의 OnError 가 `errors.As(err, &layout)` 로 그것을 판정하는데, 그 판정은
 // PartialFetchError → errors.Join → 각 소스 오류 세 겹을 지나야 닿는다. 겹 중 하나라도
 // %w 를 잃으면 판정이 조용히 false 가 되고, 그러면 이 경보는 다시 warn 으로 가라앉아
-// 대시보드에도 텔레그램에도 안 나온다 — 이토랜드가 그렇게 16일을 갔다.
+// 대시보드에도 텔레그램에도 안 나온다. 이토랜드가 그렇게 16일을 갔다.
 func TestPartialFetchErrorKeepsLayoutErrorReachable(t *testing.T) {
 	dead := fakeSource{name: "이토랜드", err: &scraper.LayoutError{Community: "이토랜드"}}
 	alive := fakeSource{name: "살아있는 소스", items: []core.Item{
@@ -391,7 +391,7 @@ func TestPartialFetchErrorKeepsLayoutErrorReachable(t *testing.T) {
 	}
 	var layout *scraper.LayoutError
 	if !errors.As(err, &layout) {
-		t.Fatal("LayoutError 에 닿지 못했다 — 어느 겹에서 %w 가 끊겼다(경보가 warn 으로 가라앉는다)")
+		t.Fatal("LayoutError 에 닿지 못했다. 어느 겹에서 %w 가 끊겼다(경보가 warn 으로 가라앉는다)")
 	}
 	if layout.Community != "이토랜드" {
 		t.Errorf("Community=%q", layout.Community)

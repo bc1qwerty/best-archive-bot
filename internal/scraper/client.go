@@ -107,7 +107,7 @@ func fetchHTML(client *http.Client, url, encoding, referer string) (string, erro
 
 		resp, err := client.Do(req)
 		if err != nil {
-			// Transport-level failure (timeout, connection reset) — retry.
+			// Transport-level failure (timeout, connection reset), retry.
 			lastErr = fmt.Errorf("GET %s: %w", url, err)
 			if attempt < fetchMaxAttempts {
 				time.Sleep(backoffDelay(attempt))

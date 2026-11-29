@@ -25,7 +25,7 @@ type InterleavingSource struct {
 	// IsSeen reports whether an item was already dispatched. When set, seen
 	// items are dropped BEFORE the MaxPerSource cut.
 	//
-	// ⚠ 이것 없이 자르면 «지금 가장 뜨거운 N개» 만 후보가 된다 — 그 N개가 이미 보낸
+	// ⚠ 이것 없이 자르면 «지금 가장 뜨거운 N개» 만 후보가 된다. 그 N개가 이미 보낸
 	//   글이면 그 아래의 새 글은 영영 차례가 오지 않는다. 2026-11-17 실측: 웃긴대학은
 	//   기준 통과 20건인데 11일간 0건(주간 베스트라 상위 3개가 안 바뀐다), MLB파크는
 	//   통과 19건에 하루 4건, 인벤·네이트판은 기준을 낮춰도 건수가 그대로였다.
@@ -112,7 +112,7 @@ func (s *InterleavingSource) Fetch(ctx context.Context) ([]core.Item, error) {
 		// intermittently (RST during handshake, header timeout), and the
 		// in-run retries reuse the same blocked IP so they cannot help. As
 		// long as some other community still returned posts, the run is
-		// degraded rather than broken — flag it so the caller can log it
+		// degraded rather than broken, flag it so the caller can log it
 		// below error level instead of paging on routine upstream blocking.
 		if len(out) > 0 {
 			return out, &PartialFetchError{Err: joined}
@@ -134,7 +134,7 @@ func (e *PartialFetchError) Unwrap() error { return e.Err }
 
 // TotalFetchError wraps sub-source failures on a fetch that produced no
 // items at all. The run delivered nothing, so the caller must fail the
-// process (nonzero exit) instead of ending green — otherwise the GHA
+// process (nonzero exit) instead of ending green, otherwise the GHA
 // failure alert and the consecutive-failure guard never see it.
 type TotalFetchError struct {
 	Err error

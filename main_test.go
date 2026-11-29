@@ -54,7 +54,7 @@ func TestMaxSendPerRunCoversFullFetch(t *testing.T) {
 	for c := 0; c < communities; c++ {
 		items := make([]core.Item, 0, maxPerCommunity)
 		for p := 0; p < maxPerCommunity; p++ {
-			// 제목까지 서로 달라야 한다 — InterleavingSource 는 같은 제목을
+			// 제목까지 서로 달라야 한다. InterleavingSource 는 같은 제목을
 			// 크로스포스트로 보고 하나로 접는다.
 			url := fmt.Sprintf("https://example.test/c%d/p%d", c, p)
 			items = append(items, core.Item{
@@ -91,7 +91,7 @@ func TestMaxSendPerRunCoversFullFetch(t *testing.T) {
 	runner.PollOnce(context.Background())
 
 	if len(ntf.sent) != burst {
-		t.Fatalf("한 폴 최대 유입 %d건(커뮤니티 %d × %d) 중 %d건만 발송됐다 — "+
+		t.Fatalf("한 폴 최대 유입 %d건(커뮤니티 %d × %d) 중 %d건만 발송됐다. "+
 			"나머지 %d건은 발송 없이 seen 처리돼 영구 유실된다 (maxSendPerRun=%d)",
 			burst, communities, maxPerCommunity, len(ntf.sent), burst-len(ntf.sent), maxSendPerRun)
 	}
@@ -100,7 +100,7 @@ func TestMaxSendPerRunCoversFullFetch(t *testing.T) {
 	// 새 아이템이 하나도 없어야 하고(전부 seen), 한 건도 더 나가지 않아야 한다.
 	runner.PollOnce(context.Background())
 	if len(ntf.sent) != burst {
-		t.Fatalf("두 번째 폴에서 %d건이 더 발송됐다 — dedup 이 깨졌다", len(ntf.sent)-burst)
+		t.Fatalf("두 번째 폴에서 %d건이 더 발송됐다. dedup 이 깨졌다", len(ntf.sent)-burst)
 	}
 }
 
@@ -130,11 +130,11 @@ func TestArchiveFormatterEscapesHTML(t *testing.T) {
 	// 구 동작 주입 시 잡히는 조건: 값에서 온 여는 태그가 날것으로 남으면 안 된다.
 	for _, bad := range []string{"<속보>", "<유머>"} {
 		if strings.Contains(msg.Text, bad) {
-			t.Errorf("이스케이프되지 않은 값이 남았다 %q — 텔레그램이 거절해 유실된다\n실제: %s", bad, msg.Text)
+			t.Errorf("이스케이프되지 않은 값이 남았다 %q, 텔레그램이 거절해 유실된다\n실제: %s", bad, msg.Text)
 		}
 	}
 
-	// 마크업 바깥의 & 는 반드시 &amp; 여야 한다 — 이것도 파싱 거절 사유다.
+	// 마크업 바깥의 & 는 반드시 &amp; 여야 한다. 이것도 파싱 거절 사유다.
 	if strings.Contains(msg.Text, "& \"c\"") {
 		t.Errorf("생 & 가 남았다: %s", msg.Text)
 	}

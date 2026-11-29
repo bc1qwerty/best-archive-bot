@@ -76,22 +76,22 @@ type thresholds struct{ votes, views, comments int }
 //
 // 목록마다 지표의 자릿수와 회전 속도가 달라 전역 기준 하나로는 하루 건수가
 // 0.2~218건으로 갈렸다(허브 실측 2026-10-23~11-05). 커뮤니티당 하루 15~30건을
-// 목표로 그날 목록 스냅샷의 통과율에 비례해 잡은 값이다 — 배포 뒤 허브 건수로 다시 맞춘다.
+// 목표로 그날 목록 스냅샷의 통과율에 비례해 잡은 값이다. 배포 뒤 허브 건수로 다시 맞춘다.
 // 11/8 재조정: 11/7(토) 실측 뽐뿌 32·네이트판 11·82cook 9·인벤 8 을 보고 그 넷만 옮겼다.
 // 옆 숫자는 조정 전 하루 평균. 키는 baseScraper.community(TestThresholdKeys 가 대조한다).
 var communityThresholds = map[string]thresholds{
 	"etoland":    {votes: 40, views: 6000, comments: 60},    // 218
 	"ppomppu":    {votes: 100, views: 33000, comments: 90},  // 47
 	"bobaedream": {votes: 110, views: 20000, comments: 80},  // 33
-	"theqoo":     {views: 20000, comments: 300},             // 27 — 추천 칸이 없다
+	"theqoo":     {views: 20000, comments: 300},             // 27, 추천 칸이 없다
 	"ruliweb":    {votes: 100, views: 40000, comments: 150}, // 25
 	"dcinside":   {votes: 80, views: 15000, comments: 120},  // 16
 	"inven":      {votes: 50, views: 10000, comments: 60},   // 8.8
-	"mlbpark":    {votes: 40, views: 10000},                 // 3.5 — 목록이 23행이라 더 늘지 않는다
+	"mlbpark":    {votes: 40, views: 10000},                 // 3.5, 목록이 23행이라 더 늘지 않는다
 	"natepann":   {votes: 20, views: 10000, comments: 20},   // 2.6
 	"cook82":     {views: 7000},                             // 1.0
-	"clien":      {votes: 20, views: 4000, comments: 50},    // 0.02 — 전역 기준(100/2만/150)에 목록 최고치(추천 21·조회 8,683)가 못 미쳤다. 11/17 스냅샷 20건 중 4건 통과
-	"humoruniv":  {votes: 300},                              // 0.2 — 주간 베스트라 목록이 거의 안 바뀐다. 전부 통과 수준
+	"clien":      {votes: 20, views: 4000, comments: 50},    // 0.02, 전역 기준(100/2만/150)에 목록 최고치(추천 21·조회 8,683)가 못 미쳤다. 11/17 스냅샷 20건 중 4건 통과
+	"humoruniv":  {votes: 300},                              // 0.2, 주간 베스트라 목록이 거의 안 바뀐다. 전부 통과 수준
 }
 
 func (b *baseScraper) base() *baseScraper { return b }
@@ -136,8 +136,8 @@ var noticePrefixes = []string{
 }
 
 // isNoticeTitle reports whether a title looks like a board notice/announcement
-// rather than a real post. It is intentionally conservative — bracketed admin
-// tags plus a couple of unambiguous phrases — so it does not drop genuine
+// rather than a real post. It is intentionally conservative, bracketed admin
+// tags plus a couple of unambiguous phrases, so it does not drop genuine
 // popular posts. Per-scraper DOM markers (dcinside num, clien/theqoo classes)
 // remain the primary defense; this is a cross-community safety net.
 func isNoticeTitle(title string) bool {
@@ -192,8 +192,8 @@ func (b *baseScraper) filterPosts(posts []Post) []Post {
 
 // finish validates the raw (pre-filter) scrape, then applies filterPosts.
 // These boards always carry posts, so zero rows before any filtering means
-// the list selector no longer matches — a layout change or an anti-bot page
-// served as HTTP 200 — and must surface as an error instead of a silently
+// the list selector no longer matches, a layout change or an anti-bot page
+// served as HTTP 200, and must surface as an error instead of a silently
 // empty (and green) run. Filtering down to zero afterwards (popularity
 // thresholds) remains a normal empty result.
 func (b *baseScraper) finish(posts []Post) ([]Post, error) {
@@ -211,7 +211,7 @@ func (b *baseScraper) finish(posts []Post) ([]Post, error) {
 // `/bbs/hit.php` 가 홈으로 308 되기 시작한 뒤, 이 0행 경보는 warn 이라 대시보드
 // Recent Errors 에도 안 뜨고 텔레그램도 안 가서 **16일간 하루 ~100건씩 쌓이며 아무도
 // 몰랐다**(허브 로그 실측 9/16~10/1). 사람이 셀렉터를 고쳐야 하는 일이므로 부분
-// 실패여도 error 로 올린다 — main.go 의 OnError 가 이 타입을 보고 등급을 되돌린다.
+// 실패여도 error 로 올린다. main.go 의 OnError 가 이 타입을 보고 등급을 되돌린다.
 type LayoutError struct {
 	Community string
 	Reason    string // 비면 «목록 셀렉터 0행»
@@ -221,14 +221,14 @@ func (e *LayoutError) Error() string {
 	if e.Reason != "" {
 		return fmt.Sprintf("%s: %s", e.Community, e.Reason)
 	}
-	return fmt.Sprintf("%s: 목록 셀렉터 0행 — 레이아웃 변경/안티봇 의심", e.Community)
+	return fmt.Sprintf("%s: 목록 셀렉터 0행, 레이아웃 변경/안티봇 의심", e.Community)
 }
 
 // AllScrapers returns a slice of the active community scrapers.
 //
 // dvdprime is intentionally omitted: dvdprime.com rate-limits GitHub Actions'
 // datacenter IP range and returns HTTP 429 on nearly every run (verified
-// 2026-05-20 — 13/15 runs failed, while the same request from a Korean
+// 2026-05-20, 13/15 runs failed, while the same request from a Korean
 // residential IP returns 200). Retrying inside the run reuses the same blocked
 // IP, so it does not help. NewDvdprimeScraper and dvdprime.go are kept so the
 // source can be restored in one line if the bot ever moves to a Korean-IP host.

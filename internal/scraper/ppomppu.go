@@ -112,6 +112,9 @@ func (s *PpomppuScraper) FetchBestPosts(client *http.Client) ([]Post, error) {
 	})
 
 	if len(posts) == 0 {
+		if ppomppuServedBlank(doc) {
+			return nil, fmt.Errorf("%s: 빈 응답(본문 0자, 차단 추정)", s.communityName)
+		}
 		return nil, &LayoutError{Community: s.communityName, Reason: "목록 셀렉터 0행 " + ppomppuPageHint(doc)}
 	}
 	return s.finish(posts)
@@ -128,4 +131,11 @@ func ppomppuPageHint(doc *goquery.Document) string {
 	html, _ := doc.Html()
 	return fmt.Sprintf("(제목 «%s», %d자, tr.baseList %d개, table %d개)",
 		string(title), len([]rune(html)), doc.Find("tr.baseList").Length(), doc.Find("table").Length())
+}
+
+// ppomppuServedBlank 는 본문이 아예 빈 응답이다. 12/16~17 표본 6건이 전부 이 모양
+// (파싱 결과 «<html><head></head><body></body></html>» 39자)이고 같은 날 수집은
+// 평소대로라 차단으로 본다. 레이아웃이 바뀐 페이지는 비어 있지 않으니 LayoutError 로 남는다.
+func ppomppuServedBlank(doc *goquery.Document) bool {
+	return doc.Find("body *").Length() == 0 && strings.TrimSpace(doc.Text()) == ""
 }

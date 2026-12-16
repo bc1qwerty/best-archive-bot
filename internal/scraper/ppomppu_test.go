@@ -25,3 +25,19 @@ func TestPpomppuZeroRowsCarriesPageHint(t *testing.T) {
 		}
 	}
 }
+
+// 본문이 빈 응답은 차단(일반 오류)이지 레이아웃 변경이 아니다.
+func TestPpomppuBlankResponseIsNotLayoutError(t *testing.T) {
+	config.RequestDelayMin, config.RequestDelayMax = 0, 0
+	srv := serveFixture(t, []byte(""))
+	s := NewPpomppuScraper()
+	s.baseURL = srv.URL
+	posts, err := s.FetchBestPosts(srv.Client())
+	if err == nil || len(posts) != 0 {
+		t.Fatalf("posts=%d err=%v, want 오류", len(posts), err)
+	}
+	var layout *LayoutError
+	if errors.As(err, &layout) {
+		t.Fatalf("빈 응답이 LayoutError 로 올라갔다: %v", err)
+	}
+}

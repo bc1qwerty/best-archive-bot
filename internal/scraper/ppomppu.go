@@ -111,5 +111,21 @@ func (s *PpomppuScraper) FetchBestPosts(client *http.Client) ([]Post, error) {
 		}
 	})
 
+	if len(posts) == 0 {
+		return nil, &LayoutError{Community: s.communityName, Reason: "목록 셀렉터 0행 " + ppomppuPageHint(doc)}
+	}
 	return s.finish(posts)
+}
+
+// ppomppuPageHint 는 0행 회차에 무엇이 왔는지 남긴다. 2026-12-12 부터 GHA 에서 하루
+// 몇 회꼴로 0행이 오는데 같은 날 수집은 평소대로라 차단 페이지로 보인다. 그 모양을
+// 확인해 보배드림처럼 차단과 레이아웃 변경을 가르기 위한 표본이다.
+func ppomppuPageHint(doc *goquery.Document) string {
+	title := []rune(strings.Join(strings.Fields(doc.Find("title").First().Text()), " "))
+	if len(title) > 40 {
+		title = title[:40]
+	}
+	html, _ := doc.Html()
+	return fmt.Sprintf("(제목 «%s», %d자, tr.baseList %d개, table %d개)",
+		string(title), len([]rune(html)), doc.Find("tr.baseList").Length(), doc.Find("table").Length())
 }

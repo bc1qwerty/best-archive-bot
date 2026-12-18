@@ -54,12 +54,16 @@ func (s *InterleavingSource) Fetch(ctx context.Context) ([]core.Item, error) {
 	buckets := make([][]core.Item, 0, len(s.Sources))
 	var errs []error
 	maxLen := 0
+	// Posts the communities returned, counted before the seen filter. A quiet run
+	// where the healthy communities had nothing new is not a total failure.
+	fetched := 0
 
 	for _, src := range s.Sources {
 		items, err := src.Fetch(ctx)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("source %s: %w", src.Name(), err))
 		}
+		fetched += len(items)
 		if s.IsSeen != nil || s.DupTitle != nil {
 			fresh := make([]core.Item, 0, len(items))
 			for _, it := range items {
@@ -114,7 +118,9 @@ func (s *InterleavingSource) Fetch(ctx context.Context) ([]core.Item, error) {
 		// long as some other community still returned posts, the run is
 		// degraded rather than broken, flag it so the caller can log it
 		// below error level instead of paging on routine upstream blocking.
-		if len(out) > 0 {
+		// Until 2026-12-18 this looked at the unseen posts only: at night, a few
+		// routine timeouts plus nothing new elsewhere paged as a total failure.
+		if fetched > 0 {
 			return out, &PartialFetchError{Err: joined}
 		}
 		return out, &TotalFetchError{Err: joined}
@@ -132,8 +138,8 @@ func (e *PartialFetchError) Error() string { return e.Err.Error() }
 
 func (e *PartialFetchError) Unwrap() error { return e.Err }
 
-// TotalFetchError wraps sub-source failures on a fetch that produced no
-// items at all. The run delivered nothing, so the caller must fail the
+// TotalFetchError wraps sub-source failures on a fetch where no community
+// returned any post (seen or not). The run delivered nothing, so the caller must fail the
 // process (nonzero exit) instead of ending green, otherwise the GHA
 // failure alert and the consecutive-failure guard never see it.
 type TotalFetchError struct {

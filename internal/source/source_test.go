@@ -248,6 +248,28 @@ func TestInterleave_SomeSourcesFailedIsPartial(t *testing.T) {
 	}
 }
 
+// A community failed and the healthy one had only posts already sent: nothing
+// new, but the run is degraded, not a total failure.
+func TestInterleave_NothingNewWithFailuresIsPartial(t *testing.T) {
+	a := fakeSource{name: "A", items: []core.Item{{ID: "a1", Title: "A1"}}}
+	b := fakeSource{name: "B", err: errors.New("blocked")}
+
+	src := NewInterleavingSource(a, b)
+	src.IsSeen = func(id string) (bool, error) { return true, nil }
+	out, err := src.Fetch(context.Background())
+	if len(out) != 0 {
+		t.Fatalf("got %d items, want 0", len(out))
+	}
+	var partial *PartialFetchError
+	if !errors.As(err, &partial) {
+		t.Fatalf("err = %v, want *PartialFetchError", err)
+	}
+	var total *TotalFetchError
+	if errors.As(err, &total) {
+		t.Errorf("a run where a community answered must not be a TotalFetchError")
+	}
+}
+
 // budgetScraper records whether it was actually invoked.
 type budgetScraper struct{ called bool }
 

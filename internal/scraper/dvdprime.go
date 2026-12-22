@@ -11,7 +11,8 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
-var dvdprimeNumRe = regexp.MustCompile(`(\d[\d,]*)`)
+// The view column reads «6.6K»: a number, then K or M.
+var dvdprimeNumRe = regexp.MustCompile(`(\d[\d,]*(?:\.\d+)?)\s*([KkMm])?`)
 
 // metricMap maps section title keywords to Post field names.
 var metricMap = map[string]string{
@@ -87,8 +88,14 @@ func (s *DvdprimeScraper) FetchBestPosts(client *http.Client) ([]Post, error) {
 			if right2.Length() > 0 {
 				m := dvdprimeNumRe.FindStringSubmatch(strings.TrimSpace(right2.Text()))
 				if m != nil {
-					if v, err := strconv.Atoi(strings.ReplaceAll(m[1], ",", "")); err == nil {
-						count = v
+					if v, err := strconv.ParseFloat(strings.ReplaceAll(m[1], ",", ""), 64); err == nil {
+						switch strings.ToUpper(m[2]) {
+						case "K":
+							v *= 1e3
+						case "M":
+							v *= 1e6
+						}
+						count = int(v)
 					}
 				}
 			}

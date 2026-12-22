@@ -4,7 +4,7 @@
 - Respond in Korean (한국어로 응답)
 
 ## Description
-Korean community best-post aggregator. Scrapes popular posts from 12 active communities (DCInside, Theqoo, Natepann, Clien, Bobaedream, MLBPark, Ppomppu, Ruliweb, Inven, Cook82, Humoruniv, Etoland, DVDPrime is kept in code but disabled: it 429s GitHub Actions' IP range) and sends to Telegram via the txid-bot-framework. Designed as run-once job.
+Korean community best-post aggregator. Scrapes popular posts from 13 communities (DCInside, Theqoo, Natepann, Clien, Bobaedream, MLBPark, Ppomppu, Ruliweb, Inven, Cook82, Humoruniv, Etoland, DVDPrime is kept in code but disabled: it 429s GitHub Actions' IP range) and sends to Telegram via the txid-bot-framework. Designed as run-once job.
 
 ## Where it runs
 Since 2026-12-22 on the Mac: launchd `uk.txid.best-archive-bot` every 15 minutes runs `~/bin/run-best-archive-bot.sh`
@@ -30,7 +30,7 @@ internal/
   db/                      # Legacy SQLite, kept only because Init() creates data/posts.db (cache path coupling)
   notifyhub/               # txid notification-hub client (3-bot copy, sync siblings on change)
   persist/                 # WAL checkpoint for the one-shot GHA cache
-  scraper/                 # 13 community scrapers (12 active; dvdprime disabled)
+  scraper/                 # 13 community scrapers
   source/                  # framework Source adapters + interleaving
 run_bot.bat                # 유물 (python 시절 잔재), 사용 안 함
 ```

@@ -1,25 +1,10 @@
 name: Best Archive Bot
 
+# 2026-12-22: the bot runs on the owner's Mac now (launchd, every 15 minutes). 82cook and MLB Park timed out for
+# GitHub's datacenter IPs on one poll in six. This workflow is disabled and has no schedule.
+# Do not run it by hand as it is: the dedup DB moved with the bot, the copy in the Actions cache is stale, and a run
+# from here would send again what the Mac already sent. To come back, upload the Mac's data/posts.db first.
 on:
-  schedule:
-    # ⚠**이 schedule 은 이제 폴백이다.** 주 트리거는 맥 launchd
-    #   `uk.txid.gha-dispatch-best-archive`(15분 주기)가 `gh workflow run` 으로 깨운다.
-    #   맥이 꺼져 있을 때만 아래 cron 이 의미가 있다(그때도 하루 5~8회는 돈다).
-    # ⚠**분 오프셋 조정은 효과가 없었다. 다시 시도하지 말 것.** 아래 근거대로 7,22,37,52
-    #   로 옮긴 뒤 20.4시간 재측정한 결과 **4회**(설계 82회 대비), 즉 변경 전 6.6회/일에서
-    #   4.7회/일로 **오히려 줄었다**(2026-09-15). 형제 리포 safety_alarm 도 같은 결과였다.
-    #   GitHub 의 cron 배달은 best-effort 이고 우리가 돌릴 손잡이는 여기 없다.
-    # (아래는 그때의 근거 기록)
-    # ⚠분(minute)을 0,15,30,45(`*/15`)가 아니라 7,22,37,52 로 둔 이유: GitHub 의
-    #   스케줄러는 정시·15분 단위 정각에 가장 붐벼 큐잉이 심하다(공식 문서도
-    #   "run at a different time of the hour" 를 권고한다). `*/15` 이던
-    #   2026-09-08~14 실측은 설계 96회/일 중 **8회 안팎만** 실제로 돌았고,
-    #   폴 간격이 2~6시간까지 벌어졌다. 그 공백이 곧 main.go 의 maxSendPerRun
-    #   초과 → 「발송 없는 seen」 영구 유실로 이어졌다(최근 16회 중 5회가
-    #   상한에 걸려 17건). 형제 리포 safety_alarm_bot 이 같은 진단으로
-    #   0,30 → 7,37 로 옮겨 갔다. 분 오프셋은 이를 완화하는 리포 안의 유일한
-    #   손잡이다. 바꾼 뒤 gh run list 로 실행 횟수가 실제로 늘었는지 다시 잴 것.
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       bootstrap:

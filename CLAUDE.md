@@ -6,6 +6,13 @@
 ## Description
 Korean community best-post aggregator. Scrapes popular posts from 12 active communities (DCInside, Theqoo, Natepann, Clien, Bobaedream, MLBPark, Ppomppu, Ruliweb, Inven, Cook82, Humoruniv, Etoland, DVDPrime is kept in code but disabled: it 429s GitHub Actions' IP range) and sends to Telegram via the txid-bot-framework. Designed as run-once job.
 
+## Where it runs
+Since 2026-12-22 on the Mac: launchd `uk.txid.best-archive-bot` every 15 minutes runs `~/bin/run-best-archive-bot.sh`
+(mirror in ops-scripts `mac/bin/`). It rebuilds when this checkout or `../txid-bot-framework` moved, so a commit here
+is live on the next poll. Secrets: ops-scripts `secrets/best-archive.enc.env` (sops). State: `data/posts.db`
+(dedup, the only copy) and `data/archive/`. Log: `~/logs/best-archive-bot.log`.
+`.github/workflows/bot.yml` is disabled; see the note at its top before running it.
+
 ## Tech Stack
 - **Language**: Go 1.24
 - **Database**: SQLite (modernc.org/sqlite, pure Go)

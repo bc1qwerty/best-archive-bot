@@ -10,3 +10,4 @@ logs/*.log
 best-archive-bot-go
 best-archive-bot
 data/archive/
+.built-rev

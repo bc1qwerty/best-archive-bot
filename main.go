@@ -168,6 +168,11 @@ func main() {
 	// 커뮤니티당 3건은 «아직 안 보낸 글» 중에서 고른다(interleave.go IsSeen 주석).
 	// 키는 러너가 쓰는 것과 같아야 한다. 하위 소스 스탬프가 없으므로 소스 이름이다.
 	interleaved.IsSeen = func(id string) (bool, error) { return st.IsSeen(interleaved.Name(), id) }
+	streaks, err := persist.OpenStreaks(st.DB())
+	if err != nil {
+		log.Fatalf("streak store init error: %v", err)
+	}
+	interleaved.Streak = streaks.Note
 	// 최근에 나간 제목은 건너뛴다(persist.Titles 주석). 걸린 글은
 	// seen 으로 찍는다. 안 찍으면 기간이 지난 뒤 며칠 묵은 글로 뒤늦게 나간다.
 	titles, err := persist.OpenTitles(st.DB())
@@ -232,6 +237,11 @@ func main() {
 			var partial *source.PartialFetchError
 			if errors.As(err, &partial) {
 				level = "warn"
+				// A community that missed a poll or two and nothing else: kept
+				// in the log, out of the warnings (10 to 25 a day in 2026-12).
+				if partial.Routine {
+					level = "info"
+				}
 			}
 			// ⚠**구조적 실패는 warn 으로 내리지 않는다(2026-10-01).** IP 차단은 다음
 			// 실행에 저절로 낫지만 «요청 200 + 목록 0행» 은 사람이 셀렉터를 고쳐야

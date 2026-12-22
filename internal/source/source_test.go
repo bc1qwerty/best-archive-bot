@@ -248,6 +248,38 @@ func TestInterleave_SomeSourcesFailedIsPartial(t *testing.T) {
 	}
 }
 
+// A community that misses a poll or two is routine; the third miss in a row is not.
+func TestInterleave_PartialIsRoutineUntilTheStreak(t *testing.T) {
+	a := fakeSource{name: "A", items: []core.Item{{ID: "a1", Title: "A1"}}}
+	b := fakeSource{name: "B", err: errors.New("timeout")}
+	fails := map[string]int{}
+	src := NewInterleavingSource(a, b)
+	src.Streak = func(name string, failed bool) int {
+		if !failed {
+			fails[name] = 0
+			return 0
+		}
+		fails[name]++
+		return fails[name]
+	}
+	for poll, want := range []bool{true, true, false, false} {
+		_, err := src.Fetch(context.Background())
+		var partial *PartialFetchError
+		if !errors.As(err, &partial) {
+			t.Fatalf("poll %d: err = %v, want *PartialFetchError", poll+1, err)
+		}
+		if partial.Routine != want {
+			t.Errorf("poll %d: Routine = %v, want %v", poll+1, partial.Routine, want)
+		}
+	}
+	// Without a streak counter every partial failure stays a warning.
+	_, err := NewInterleavingSource(a, b).Fetch(context.Background())
+	var partial *PartialFetchError
+	if !errors.As(err, &partial) || partial.Routine {
+		t.Errorf("no Streak: Routine must be false (err = %v)", err)
+	}
+}
+
 // A community failed and the healthy one had only posts already sent: nothing
 // new, but the run is degraded, not a total failure.
 func TestInterleave_NothingNewWithFailuresIsPartial(t *testing.T) {

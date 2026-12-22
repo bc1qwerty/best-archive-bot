@@ -35,7 +35,15 @@ type InterleavingSource struct {
 	// already sent on an earlier run. Such items are dropped before the
 	// MaxPerSource cut, like seen ones.
 	DupTitle func(titleKey string, it core.Item) bool
+	// Streak is told each sub-source's outcome and returns its failures in a
+	// row, this poll included. When set, a partial failure whose every failed
+	// source is below RoutineStreak is marked Routine.
+	Streak func(name string, failed bool) int
 }
+
+// RoutineStreak is the number of polls in a row a community has to fail before
+// the failure is worth a warning: at one poll every 15 minutes, 45 minutes dark.
+const RoutineStreak = 3
 
 func NewInterleavingSource(sources ...core.Source) *InterleavingSource {
 	return &InterleavingSource{Sources: sources}
@@ -57,11 +65,15 @@ func (s *InterleavingSource) Fetch(ctx context.Context) ([]core.Item, error) {
 	// Posts the communities returned, counted before the seen filter. A quiet run
 	// where the healthy communities had nothing new is not a total failure.
 	fetched := 0
+	routine := s.Streak != nil
 
 	for _, src := range s.Sources {
 		items, err := src.Fetch(ctx)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("source %s: %w", src.Name(), err))
+		}
+		if s.Streak != nil && s.Streak(src.Name(), err != nil) >= RoutineStreak {
+			routine = false
 		}
 		fetched += len(items)
 		if s.IsSeen != nil || s.DupTitle != nil {
@@ -121,7 +133,7 @@ func (s *InterleavingSource) Fetch(ctx context.Context) ([]core.Item, error) {
 		// Until 2026-12-18 this looked at the unseen posts only: at night, a few
 		// routine timeouts plus nothing new elsewhere paged as a total failure.
 		if fetched > 0 {
-			return out, &PartialFetchError{Err: joined}
+			return out, &PartialFetchError{Err: joined, Routine: routine}
 		}
 		return out, &TotalFetchError{Err: joined}
 	}
@@ -132,6 +144,9 @@ func (s *InterleavingSource) Fetch(ctx context.Context) ([]core.Item, error) {
 // still produced items.
 type PartialFetchError struct {
 	Err error
+	// Routine: no failed community has been failing for RoutineStreak polls in
+	// a row yet. The next poll usually picks its posts up.
+	Routine bool
 }
 
 func (e *PartialFetchError) Error() string { return e.Err.Error() }

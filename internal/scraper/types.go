@@ -81,17 +81,19 @@ type thresholds struct{ votes, views, comments int }
 // 12/22 재조정(👤 «글이 너무 범람하면 피로하다»): 하루 510건(12/15~21 평균)을 220건 안팎으로. 한 곳에서
 // 하루 20건(DC 25건)을 넘지 않게, 넘던 아홉 곳만 올렸다. 배수는 12/22 오전 목록 스냅샷에서 통과 수가
 // 그 비율로 줄어드는 값(스냅샷 통과가 5건 아래인 뽐뿌·보배드림은 건수 비의 2/3 제곱). 옆 숫자는 조정 전 하루 평균.
+// 12/23 2차: 첫 하루(12/22 10:30~12/23 10:30) 허브 실측 319건. 20건(DC 25건)을 넘은 여섯 곳만 다시 올렸다.
+// 화살표 뒤가 그 하루 건수와 이번 배수(12/23 오전 스냅샷 통과 수 기준, 통과 5건 아래는 건수 비의 2/3 제곱).
 // 키는 baseScraper.community(TestThresholdKeys 가 대조한다).
 var communityThresholds = map[string]thresholds{
-	"dcinside":   {votes: 160, views: 30000, comments: 240}, // 121, 2배
+	"dcinside":   {votes: 270, views: 51000, comments: 410}, // 121, 2배 → 55, 1.7배
 	"ruliweb":    {votes: 200, views: 80000, comments: 300}, // 89, 2배
-	"theqoo":     {views: 40000, comments: 600},             // 52, 2배. 추천 칸이 없다
+	"theqoo":     {views: 64000, comments: 960},             // 52, 2배 → 41, 1.6배. 추천 칸이 없다
 	"etoland":    {votes: 60, views: 9000, comments: 90},    // 41, 1.5배
-	"clien":      {votes: 28, views: 5600, comments: 70},    // 40, 1.4배
-	"inven":      {votes: 100, views: 20000, comments: 120}, // 39, 2배
+	"clien":      {votes: 40, views: 7800, comments: 100},   // 40, 1.4배 → 35, 1.4배
+	"inven":      {votes: 175, views: 35000, comments: 210}, // 39, 2배 → 38, 1.75배
 	"ppomppu":    {votes: 140, views: 46000, comments: 125}, // 36, 1.4배
-	"bobaedream": {votes: 130, views: 24000, comments: 95},  // 29, 1.2배
-	"natepann":   {votes: 22, views: 11000, comments: 22},   // 27, 1.1배
+	"bobaedream": {votes: 175, views: 32000, comments: 130}, // 29, 1.2배 → 32, 1.35배
+	"natepann":   {votes: 24, views: 12000, comments: 24},   // 27, 1.1배 → 27, 1.1배
 	"mlbpark":    {votes: 40, views: 10000},                 // 18, 그대로. 목록이 23행이라 더 늘지 않는다
 	"cook82":     {views: 7000},                             // 18, 그대로
 	"humoruniv":  {votes: 300},                              // 0.3, 주간 베스트라 목록이 거의 안 바뀐다. 전부 통과 수준
